@@ -17,7 +17,7 @@ export function cleanInput(input: string): string[] {
 export function startREPL(state: State): void{
     
     state.readline.prompt();
-    state.readline.on("line", (input: string) => {
+    state.readline.on("line", async (input: string) => {
         const clean = cleanInput(input);
         if (clean.length === 0) {
             state.readline.prompt();
@@ -26,7 +26,11 @@ export function startREPL(state: State): void{
         const command =  clean[0];
         const commandsObj = state.commands;
         if (command in commandsObj){
-            commandsObj[command].callback(state);
+            try {
+            await commandsObj[command].callback(state);
+            } catch (err) {
+                console.log(`Error: ${(err as Error).message}`);
+            }
         } else {
             console.log("Unknown command");
         }
